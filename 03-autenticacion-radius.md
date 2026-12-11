@@ -26,4 +26,24 @@
 
 # Parte 2 · Conectar la pasarela con RADIUS
 
+2.1 Instalar el plugin
+<img width="867" height="433" alt="image" src="https://github.com/user-attachments/assets/f2ffeb3d-c1cf-4c6d-b8df-1af07be62a08" />
+
+2.2 Configurar el plugin
+<img width="507" height="272" alt="image" src="https://github.com/user-attachments/assets/74925e94-cf1d-4eae-ba0b-b18e2d5c4640" />
+<img width="816" height="80" alt="image" src="https://github.com/user-attachments/assets/5f385401-3a73-476f-8425-d7d96acb0f14" />
+
+2.3 Cambios en server.conf
+<img width="840" height="447" alt="image" src="https://github.com/user-attachments/assets/66202d08-2ad8-47e8-8047-dd80f136de39" />
+
+2.4 Cambio en el cliente
+<img width="613" height="248" alt="image" src="https://github.com/user-attachments/assets/1257de8d-4469-4f03-9c14-61b1b2f2d98d" />
+
+# Parte 3 · Conectar y comprobar
+
+3.1 Conexión correcta
+<img width="827" height="92" alt="image" src="https://github.com/user-attachments/assets/4f3085ce-5977-417d-a9ba-4fec1365bb11" />
+<img width="791" height="706" alt="image" src="https://github.com/user-attachments/assets/111ef286-5034-475c-9999-2317840ef9bd" />
+
+3.2 Casos que deben fallar
 
