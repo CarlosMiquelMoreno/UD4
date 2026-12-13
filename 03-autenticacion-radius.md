@@ -69,6 +69,28 @@ Lo que pasa es que credenciales prestadas o rabadas pasan desapercibidas, alguie
 <img width="957" height="561" alt="image" src="https://github.com/user-attachments/assets/f2b8e1f0-77a3-49da-8307-d6af180f83ab" />
 
 ## Parte 5 · La última prueba: certificado revocado
+<img width="567" height="478" alt="image" src="https://github.com/user-attachments/assets/91031828-2dd2-448e-8a2e-bb995b124f07" />
+<img width="756" height="51" alt="image" src="https://github.com/user-attachments/assets/e2a3c6d6-3cd8-4bf6-a18d-4f32a13ef944" />
+<img width="963" height="163" alt="image" src="https://github.com/user-attachments/assets/f40aa4b1-10ef-4ea3-a4b1-02cd08d4cfa6" />
+<img width="892" height="132" alt="image" src="https://github.com/user-attachments/assets/60f33c07-2f25-4688-84f5-7d10cb723317" />
+<img width="957" height="118" alt="image" src="https://github.com/user-attachments/assets/5425d192-b624-43c8-b531-3b6092611ca9" />
 
+Captura de lo que ves en el cliente y en dmz-vpn, e indica si srv-radius llegó a recibir alguna petición (mira su registro). Explica a qué se debe.
+
+Comportamiento observado:
+
+• En el cliente (SAD-Ubuntu): Tras introducir un usuario y contraseña válidos (tecnico01), el cliente valida el certificado del servidor (CN=vpn.torrent.local), pero inmediatamente después el túnel se interrumpe con un error en la negociación TLS (TLS handshake failed) sin llegar a establecer la interfaz tun0 ni recibir dirección IP.
+
+• En el servidor VPN (dmz-vpn): El registro de OpenVPN muestra que la validación del certificado del cliente (CN=tecnico03) falla al comprobarlo contra la lista de revocación de certificados (crl.pem), enviando una alerta TLS fatal (Sent fatal SSL alert: bad certificate / certificate verify) y abortando la sesión.
+
+• En el servidor RADIUS (srv-radius): No se recibe ninguna petición (Access-Request ni Accounting-Request) en los registros de FreeRADIUS correspondiente a este intento de conexión.
+Explicación técnica:
+
+OpenVPN aplica una autenticación multifactor en dos fases secuenciales:
+
+1. Primera fase (Capa TLS / Certificado X.509): Antes de intercambiar credenciales de usuario, servidor y cliente realizan el handshake TLS. Durante este proceso, dmz-vpn comprueba que el certificado presentado por el cliente esté firmado por la CA interna, no haya caducado y no figure en la lista de revocación (crl-verify crl.pem). Al encontrarse el número de serie de tecnico03 en la CRL actualizada, el servidor rechaza el certificado de inmediato y cierra el canal TLS.
+
+3. Segunda fase (Autenticación y Accounting vía RADIUS): La verificación de usuario y contraseña (auth-user-pass-verify) y el envío de registros de sesión (client-connect / client-disconnect) únicamente se ejecutan después de haber superado con éxito el handshake TLS.
+En consecuencia, como la conexión se detiene en la primera barrera criptográfica, dmz-vpn nunca llega a consultar a srv-radius. Esto demuestra que disponer de un usuario y contraseña válidos en RADIUS no permite acceder a la VPN si el certificado digital del equipo/usuario ha sido revocado.
 
 
