@@ -117,15 +117,23 @@ El counter cuenta el numero de paquetes y el total de bytes, ya que cada paquete
 
 ## Parte C · Fichero y persistencia
 
-<img width="867" height="387" alt="image" src="https://github.com/user-attachments/assets/34ee9882-524f-445d-b7ae-7746f8468fd1" />
+<img width="845" height="358" alt="image" src="https://github.com/user-attachments/assets/176b6c0e-3916-4941-b92b-84c5a287ae60" />
+<img width="397" height="37" alt="image" src="https://github.com/user-attachments/assets/f4d3f8a1-513f-424e-97e6-7db3518683b0" />
+<img width="611" height="118" alt="image" src="https://github.com/user-attachments/assets/f392248b-5e5f-4b9b-9154-79e3cd3c74a0" />
+<img width="680" height="398" alt="image" src="https://github.com/user-attachments/assets/2377301a-b6d0-417f-86aa-9c0acb931aa3" />
+<img width="545" height="725" alt="image" src="https://github.com/user-attachments/assets/da11591e-d0d0-46f6-882e-b2ebc9a3d17a" />
+
+Responde: ¿qué ventaja tiene cargar el fichero entero frente a ir añadiendo reglas una a una?
+
+Se hace de forma atómica, o se ejecuta todo o nada. Se valida antes y rollback automático. Persistencia, reproducibilidad y control de las verisones.
+
+## Parte D · Caza de errores
+
+<img width="757" height="395" alt="image" src="https://github.com/user-attachments/assets/fe54d81e-3d64-425f-bdb5-cb961ab08756" />
 
 
+Error 1 = SSH a dmz-vpn bloqueado por interfaz equivocada ($LAN en vez de $EXT)
 
+Síntoma: Desde cliente el ping a 203.0.113.10 da ok, pero ssh 203.0.113.10 da timeout y nmap muestra el puerto 22/tcp filtered.
 
-
-
-
-
-
-
-
+Cómo lo descubriste:
