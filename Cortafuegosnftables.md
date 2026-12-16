@@ -37,3 +37,36 @@ Filtered en Nmap significa que Nmap no sabe si esta abierto o cerrado por que el
 
 B.1 Listado de reglas
 
+| # | Origen | Destino | Protocolo/Puerto | Acción | Motivo |
+| - | ------ | ------- | ---------------- | ------ | ------ |
+| 1 | cualquiera | cualquiera | estado established,related | accept | Permitir las respuestas de conexiones aceptadas |
+| 2 | EXT (enp0s8) 203.0.113.50 | LAN (enp0s9) 10.0.20.20 | TCP / 8080 | accept | Que el cliente pueda acceder al servicio HTTP de srv-hmi |
+| 3 | EXT (enp0s3) 203.0.113.50 | LAN (enp0s9) 10.0.20.20 | ICMP | accept | Que el cliente pueda hacer ping a srv-hmi |
+| 4 | Politíca de base | cualquiera | cualquiera | drop | Descarta el resto de tráfico de EXT y LAN |
+
+B.2 Escribirlas
+<img width="1082" height="158" alt="image" src="https://github.com/user-attachments/assets/cd377f16-9cc5-4613-9776-143c59eecdca" />
+<img width="471" height="772" alt="image" src="https://github.com/user-attachments/assets/d2380740-ae1a-48a2-a61e-79f4717a9133" />
+<img width="1076" height="151" alt="image" src="https://github.com/user-attachments/assets/e4c68c40-bca0-446c-9afd-d3f0335a4db1" />
+
+B.3 Qué pasa si falta la regla de estado
+<img width="1073" height="161" alt="image" src="https://github.com/user-attachments/assets/450f34cd-567b-46a3-b638-82989e84dd57" />
+
+Responde: ¿qué ve el cliente?
+
+El cliente ve un timed out por que no ha conseguido respuesta
+
+¿Qué ves en tcpdump?
+
+Se ven paquetes TCP entrando a 10.0.20.20.8080 con [S] seguidos de paquetes de respuesta desde 10.0.20.20.8080 hacia 203.0.113.50 con flags [S].
+
+¿Llega el SYN a srv-hmi?
+
+Si, el paquete llega por que la reglas definen que origen 203.0.113.50, destino 10.0.20.20.8080.
+
+¿Qué hace srv-hmi y por qué no llega la respuesta? Pega la captura.
+
+Srv-hmi procesa la peticion y la responde enviando un paquete pero cuando llega a dmz-vpn no coincide con ninguna regla ya que hemos quitado la regla que autorizaba el trafico de vuelta, por tanto cae en el policy drop y la descarta.
+
+B.4 DROP frente a REJECT
+
