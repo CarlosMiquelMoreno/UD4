@@ -70,3 +70,62 @@ Srv-hmi procesa la peticion y la responde enviando un paquete pero cuando llega 
 
 B.4 DROP frente a REJECT
 
+<img width="957" height="211" alt="image" src="https://github.com/user-attachments/assets/2156073b-ac21-4442-816e-38e56555c4a2" />
+<img width="672" height="246" alt="image" src="https://github.com/user-attachments/assets/4e661152-f1f4-4a9f-b745-c1b6e900196c" />
+
+<img width="960" height="193" alt="image" src="https://github.com/user-attachments/assets/5c811459-f429-410b-a4c2-4ca914918b1b" />
+<img width="881" height="268" alt="image" src="https://github.com/user-attachments/assets/1ce4f195-3537-4a03-8501-be13fbc82d90" />
+
+<img width="962" height="193" alt="image" src="https://github.com/user-attachments/assets/07debd85-5583-418d-bfa1-a6668c18729b" />
+<img width="881" height="270" alt="image" src="https://github.com/user-attachments/assets/355f8518-b391-446e-a802-50cd686c8753" />
+
+| Acción | curl:¿cuánto tarda? ¿qué error? | nmap: estado del puerto |
+| ------ | ------------------------------- | ----------------------- |
+| drop | 5 segundos, Error curl 28 | filtered |
+| reject | inmediato, Error curl 7 | filtered |
+| reject with tcp reset | inmediato, Error curl 7 | closed |
+
+Responde: ¿cuál de las tres elegirías hacia Internet?
+
+Yo elegiría drop, no revela información, realentiza escaneos y ataques automáticos y evita consumo de ancho de banda de subida.
+
+¿Y hacia los usuarios de la LAN? Razónalo.
+
+Yo elegiría reject, evita esperar tiempo innecesario y muy fácil de sacar el diagnóstico de red.
+
+B.5 Contadores y registro
+<img width="962" height="192" alt="image" src="https://github.com/user-attachments/assets/723d00dd-589e-417e-974c-246a2744c474" />
+<img width="673" height="423" alt="image" src="https://github.com/user-attachments/assets/b08a8e11-663f-48ab-bc25-91ffe2768c87" />
+
+Significado de cada campo
+
+In=enp0s8: Interfaz de red de entrada
+
+OUT=enp0s9: Interfaz de red de salida
+
+SRC=203.0.113.50: Direccion IP de origen
+
+DST=10.0.20.20:  Direccion IP de destino
+
+PROTO=TCP: Protocolo de transporte utilizado
+
+DPT=25: Puerto de destino
+
+Qué cuenta el counter
+
+El counter cuenta el numero de paquetes y el total de bytes, ya que cada paquete SYN tiene LEN=60 bytes. Al tener al principio limit rate 5/minute, solo se registran los 5 primeros paquetes de los 11 puertos sondeados por nmap.
+
+## Parte C · Fichero y persistencia
+
+<img width="867" height="387" alt="image" src="https://github.com/user-attachments/assets/34ee9882-524f-445d-b7ae-7746f8468fd1" />
+
+
+
+
+
+
+
+
+
+
+
