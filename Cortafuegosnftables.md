@@ -132,8 +132,37 @@ Se hace de forma atómica, o se ejecuta todo o nada. Se valida antes y rollback 
 <img width="757" height="395" alt="image" src="https://github.com/user-attachments/assets/fe54d81e-3d64-425f-bdb5-cb961ab08756" />
 
 
-Error 1 = SSH a dmz-vpn bloqueado por interfaz equivocada ($LAN en vez de $EXT)
+Error 1 = SSH a dmz-vpn bloqueado por interfaz equivocada ($LAN en vez de $EXT).
 
 Síntoma: Desde cliente el ping a 203.0.113.10 da ok, pero ssh 203.0.113.10 da timeout y nmap muestra el puerto 22/tcp filtered.
 
-Cómo lo descubriste:
+Cómo lo descubriste: Ejecute sudo nft list ruleset y el contador de la ragla de iifname "enp0s9" salia que packets 0 bytes 0.
+
+Causa: La regla de input dice que tiene que ser el trafico SSH por $LAN cuando el cliente llega a la dmz-vpn por el $EXT, como no coincide, drop.
+
+Arreglo: cambiamos el iifname por "iifname $EXT ip saddr $CLIENTE tcp dport 22 counter accept.
+
+Error 2 = Orden invertido en forward: la regla general drop tapa a la regla accept del 8080.
+
+Síntoma: Desde el cliente, el curl falla con timed out y da 8080/tcp filtered y en el srv-hmi no llegan paquetes.
+
+Cómo lo descubriste: Ejecute sudo nft list ruleset en dmz-vpn y mirando los contadores del forward, subia el contador de el drop y no los de accept.
+
+Causa: En nftables las reglas se hacen de arriba a abajo, como la regla ip saddr 203.0.113.0/24 counter drop esta antes que $CLIENTE => $HMI:8080, captura el trafico de la subred y la descarta de una.
+
+Arreglo: Eliminamos la regla ip saddr 203.0.113.0/24 counter drop.
+
+Error 3 = Falta la regla de estado (ct state established,related accept) en forward (solo se ve tras arreglar el Error 2).
+
+Síntoma: Después de eliminar el drop, el curl sigue fallando.
+
+Como lo descubriste: ejecute sudo nft list ruleset en dmz-vpn y el ip saddr $CLIENTE ip daddr $HMI tcp dport 8080 counter accept si sube. En srv-hmi, sudo tcpdump -ni any tcp port 8080 los paquetes SYN del cliente su llegan a 10.0.20.20:8080 y srv-hmi envia otra vez paquetes SYN-ACK a el cliente.
+
+Causa: En la cadena de forward, falta la regla de ct state established,related accept, el trafico de ida pasa, pero cuando va a volver ningun paquete coincide con la reglas del forward y se descartan.
+
+Arreglo: Añadir al principio del forward ct state established,related accept.
+
+<img width="782" height="337" alt="image" src="https://github.com/user-attachments/assets/25150404-8339-448c-a74f-fc42c0c28b6c" />
+
+
+
