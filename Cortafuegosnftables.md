@@ -164,5 +164,34 @@ Arreglo: Añadir al principio del forward ct state established,related accept.
 
 <img width="782" height="337" alt="image" src="https://github.com/user-attachments/assets/25150404-8339-448c-a74f-fc42c0c28b6c" />
 
+## Preguntas de reflexión
 
+¿Por qué las reglas que protegen a srv-hmi van en forward y no en input?
 
+El hook input tiene el trabajoj de evaluar los paquetes que la IP de destino sean a la propia maquina, cuando el cliente envía tráfico a srv-hmi, dmz-vpn consulta la tabla de enrutamiento, ve la IP, sabe que no es suya y actua como pasarela para otra red, por lo que el paquete pasa por las reglas input y no por las forward.
+
+¿Qué significa que "el primer veredicto gana"? Pon un ejemplo de tu práctica.
+
+Significa que nftables evalúa las reglas de arriba hacia abajo y cuando un paquete cumple todas las especificaciones de una regla y acaba en accept, drop o reject, aplica ese veredicto y deja de evaluar ek resti de reglas.
+
+Un ejemplo podría ser la parte D, en la cadena forward, las 2 primeras reglas, como 203.0.113.50 es la red de 203.0.113.0/24 el paquete coincide con la primera regla y recibe el veredicto de drop, sin llegar a pasar por las otras
+
+En B.3 el fallo se ve en el servidor y no en el cliente. ¿Qué herramienta usaste para verlo y por qué es importante saber dónde mirar?
+
+Use tcpdump, desde el cliente, cualquier paquete perdido de ida o vuelta produce el mismo síntoma, timed out, significa esto que mirar desde el cliente no nos dice nada, al capturar tráfico intermedio y destino comprobamos que SYN llegaba y que srv-hmi enviaba el SYN-ACK, pudiendo ver el problema al instante en el filtrado de vuelta de dmz-vpn.
+
+¿Qué diferencia hay entre nmap mostrando filtered y closed? ¿Qué información le das a un atacante en cada caso?
+
+Filtered significa que nmap no recibe ninguna respuesta del puerto, antes de expirar por timeout. Le damos nada y menos de información, no sabe si esta abierto o cerrado detrás del filtro y no puede confirmar si el equipo de destino esta encendido, aparte de sus escaneos son mucho mas largos por los tiempo de expiración
+
+Closed significa que nmap ha recibido de inmediato un TCP RST. Bastante información le estamos dando, le decimos que le IP esta activa y que los paquetes atraviesan el cortafuegos sin ser bloqueados y que SO o TCP responde.
+
+Si mañana añades un servicio nuevo en srv-hmi, ¿qué tendrías que tocar en el cortafuegos? ¿Y si lo olvidas?
+
+Tendríamos que añadir una regla asi "iifname "enp0s8" oifname "enp0s9" ip saddr 203.0.113.50 ip daddr 10.0.20.20 tcp dport 'PUERTO' accept, y guardarlo en la configuración persistente para que se puedan hacer reinicios.
+
+Si lo olvido, forward tiene la lista blanca (policy drop) asi que nada del exterior o VPN puede conectarse al servicio nuevo.
+
+¿Por qué se comprueba un fichero con nft -c antes de cargarlo?
+
+Hacer esto evitaría todos estos problemas de errores de sintáxis que acabarian dejando el cortafuegos a medio cargar o sin protección.
